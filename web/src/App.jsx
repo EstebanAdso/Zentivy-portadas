@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import * as historial from './historial.js'
+import { PanelHistorial } from './Historial.jsx'
 import JSZip from 'jszip'
 import {
-  Copy, Download, Loader2, RotateCcw, Sparkles, Archive, Type, Ratio, Palette, Image as ImageIcon, CaseSensitive, Stamp, Shapes,
+  Copy, Download, Loader2, RotateCcw, Sparkles, Archive, Type, Ratio, Palette, Image as ImageIcon, CaseSensitive, Stamp, Shapes, History,
 } from 'lucide-react'
 import {
   render, cargarRecursos, aBlob, ESTILO_DEFECTO, PRESETS, FUENTES, LOGO_MODES, LOGO_ALIGNS,
@@ -37,6 +39,14 @@ function capasGuardadas() {
 const claveFuente = (c) => {
   if (c.tipo === 'icono') return `icono|${c.icono}|${c.color}|${c.grosor}`
   return c.subida ? `${c.origen}|${c.quitarFondo ? c.tolerancia : 'no'}` : c.src
+}
+
+const aBlobTipo = (c, tipo, calidad) => new Promise((ok) => c.toBlob(ok, tipo, calidad))
+
+// Miniatura chica para la lista del historial: la portada completa pesaria megas por entrada.
+function miniaturaDe(lienzoPortada) {
+  const k = 360 / Math.max(lienzoPortada.width, lienzoPortada.height)
+  return aBlobTipo(aCanvas(lienzoPortada, Math.round(lienzoPortada.width * k), Math.round(lienzoPortada.height * k)), 'image/webp', 0.85)
 }
 
 function aCanvas(fuente, ancho, alto) {
@@ -173,6 +183,14 @@ export default function App() {
   const originales = useRef(new Map())
   const [versionFuentes, setVersionFuentes] = useState(0)
   const [tamAuto, setTamAuto] = useState(0)
+  const [entradas, setEntradas] = useState([])
+  const [cargandoHist, setCargandoHist] = useState(false)
+
+  const recargarHistorial = useCallback(async () => {
+    setCargandoHist(true)
+    try { setEntradas(await historial.listar()) } catch { setEntradas([]) } finally { setCargandoHist(false) }
+  }, [])
+  useEffect(() => { if (pestana === 'historial') recargarHistorial() }, [pestana, recargarHistorial])
 
   useEffect(() => {
     cargarRecursos().then(() => setListo(true)).catch((e) => setError(e.message))
@@ -330,8 +348,53 @@ export default function App() {
 
   const guardar = () => conCandado(async () => {
     descargar(await aBlob(lienzo.current), `${slug(texto)}${sufijo}.png`)
-    setAviso('Portada descargada')
+    try {
+      await guardarEnHistorial()
+      setAviso('Portada descargada y guardada en el historial')
+    } catch {
+      setAviso('Portada descargada (este navegador no dejó guardarla en el historial)')
+    }
   })
+
+  // Las fotos subidas viajan como archivo: sin ellas la portada no se puede rearmar.
+  const guardarEnHistorial = async () => {
+    const archivos = {}
+    for (const c of capas) {
+      const o = c.subida && originales.current.get(c.origen)
+      if (o && !archivos[c.origen]) archivos[c.origen] = await aBlobTipo(o, 'image/png')
+    }
+    await historial.guardar(historial.armarEntrada({ texto, marks, st, capas }, await miniaturaDe(lienzo.current), archivos))
+  }
+
+  const abrirDelHistorial = async (entrada) => {
+    try {
+      const r = historial.restaurar(entrada)
+      for (const [id, blob] of Object.entries(r.archivos)) {
+        if (originales.current.has(id)) continue
+        const bmp = await createImageBitmap(blob)
+        originales.current.set(id, aCanvas(bmp, bmp.width, bmp.height))
+        bmp.close()
+      }
+      setTexto(r.texto)
+      setMarks(r.marks)
+      setSt(r.st)
+      setCapas(r.capas)
+      setSel(null)
+      setPreset('')
+      setPestana('portada')
+      setAviso('Portada abierta: puedes seguir editándola')
+    } catch {
+      setAviso('No se pudo abrir esa portada')
+    }
+  }
+
+  const quitarDelHistorial = async (id) => {
+    try { await historial.borrar(id) } finally { recargarHistorial() }
+  }
+
+  const vaciarHistorial = async () => {
+    try { await historial.borrarTodo() } finally { recargarHistorial() }
+  }
 
   const copiar = () => conCandado(async () => {
     await navigator.clipboard.write([new ClipboardItem({ 'image/png': aBlob(lienzo.current) })])
@@ -374,7 +437,7 @@ export default function App() {
         </div>
 
         <div className="mb-3 flex gap-1 rounded-lg bg-gray-200/70 p-1 text-sm font-semibold">
-          {[['portada', 'Portada'], ['lote', 'Varias a la vez']].map(([k, etq]) => (
+          {[['portada', 'Portada'], ['lote', 'Varias a la vez'], ['historial', 'Historial']].map(([k, etq]) => (
             <button key={k} onClick={() => setPestana(k)}
               className={`flex-1 rounded-md py-1.5 ${pestana === k ? 'bg-white text-brand shadow-sm' : 'text-gray-600'}`}>
               {etq}
@@ -513,6 +576,11 @@ export default function App() {
               </Tarjeta>
             </div>
           </div>
+        ) : pestana === 'historial' ? (
+          <Tarjeta icono={History} titulo="Portadas descargadas">
+            <PanelHistorial entradas={entradas} cargando={cargandoHist} onAbrir={abrirDelHistorial}
+              onBorrar={quitarDelHistorial} onBorrarTodo={vaciarHistorial} />
+          </Tarjeta>
         ) : (
           <Tarjeta icono={Archive} titulo="Una frase por línea">
             <p className="text-xs text-gray-500">

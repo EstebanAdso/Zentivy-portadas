@@ -20,6 +20,10 @@ Es un sitio estático: en Vercel, importar el repo con **Root Directory = `web`*
 - Topes en la app: 200 caracteres por frase y 60 frases por lote.
 - El estilo se guarda en el `localStorage` de cada navegador.
 
+## Historial
+
+Cada «Descargar PNG» guarda la portada en el **IndexedDB** del navegador (`src/historial.js`): texto, resaltado, estilo, formato, imágenes con su posición y, de las fotos subidas, el archivo, para que se rearme completa. La pestaña **Historial** las lista con miniatura; tocar una la abre para seguir editándola. Se quedan las últimas 40, y descargar otra vez la misma portada actualiza su entrada en vez de duplicarla. Vive solo en ese navegador: otro equipo, otro navegador o borrar los datos del sitio empiezan de cero.
+
 ## Imágenes
 
 - Biblioteca: 166 iconos de **Microsoft Fluent Emoji** (licencia MIT, `public/biblioteca/LICENSE-fluent-emoji.txt`), en SVG: fondo transparente y nítidos a cualquier tamaño. El índice con nombres en español y categorías está en `src/biblioteca.js`.
