@@ -1,14 +1,20 @@
 # Portadas Zentivy
 
-Generador de portadas verticales 9:16 (1080 x 1920) para Reels, TikTok e
-historias. Se escribe una frase y la app compone la portada con el logotipo
+Generador de portadas 9:16 (1080 x 1920) para Reels, TikTok e historias, y
+16:9 (1920 x 1080) en la versión web. Se escribe una frase y la app compone la portada con el logotipo
 Zentivy arriba, la palabra clave resaltada en morado, una segunda palabra
 opcional en caja negra y una figura decorativa arriba y abajo del bloque de
 texto.
 
-App de escritorio para Windows: PySide6 (interfaz) + Pillow (render).
-
 ![muestra](docs/muestras.png)
+
+Hay dos versiones del mismo generador:
+
+- **Web** (`web/`): se usa desde el navegador, sin instalar nada. Agrega el
+  formato horizontal y una biblioteca de imágenes e iconos que se arrastran
+  sobre la portada. Cómo correrla y publicarla en Vercel: [web/README.md](web/README.md).
+- **Escritorio** (raíz del repo): app para Windows con PySide6 (interfaz) +
+  Pillow (render). Es la original y lo que sigue en este documento.
 
 ## Estructura
 

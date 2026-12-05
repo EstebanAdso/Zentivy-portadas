@@ -26,4 +26,5 @@ Es un sitio estático: en Vercel, importar el repo con **Root Directory = `web`*
 - Iconos de línea: **Lucide** (licencia ISC), ~1.700 iconos. 149 elegidos con nombre en español en `src/iconos.js`; buscando, también aparecen los demás por su nombre en inglés. Se recolorean y cambian de grosor al dibujarlos, y el paquete se carga aparte, solo al abrir esa pestaña.
 - Para agregar más ilustraciones: copiar el SVG a `public/biblioteca/<id>.svg` y sumar su fila en `ITEMS`.
 - Imágenes propias (PNG, JPG o WEBP, máximo 15 MB): se reducen a 1600 px. Si los bordes no son transparentes, se activa «Quitar el fondo liso» (`src/quitarFondo.js`): rellena desde los bordes el color del fondo, así que no borra el blanco que está dentro del objeto. Sirve para fondos lisos, no para fotos con escenario.
+- Fuentes: Montserrat, Inter, Manrope y Poppins, licencia SIL OFL 1.1 (`public/fonts/OFL.txt`).
 - Las de la biblioteca y los iconos se recuerdan entre visitas; las subidas no, para no llenar el `localStorage`.
