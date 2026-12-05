@@ -21,9 +21,15 @@ describe('maquetado de la frase', () => {
     expect(Math.max(...ancho.map((l) => l.w))).toBeLessThanOrEqual(400)
   })
 
-  it('reparte parejo en vez de llenar la primera linea y dejar una corta', () => {
-    const lineas = maquetar(tokens('uno dos tres cuatro cinco'), { ...base, maxW: 190, ownLine: false })
-    expect(textos(lineas)).toEqual(['uno dos tres', 'cuatro cinco'])
+  it('con mas ancho entran mas palabras en la primera linea', () => {
+    const t = tokens('Cotizaciones faciles y rapidas Cotizaciones')
+    expect(textos(maquetar(t, { ...base, maxW: 250, ownLine: false }))).toEqual(['Cotizaciones faciles y', 'rapidas Cotizaciones'])
+    expect(textos(maquetar(t, { ...base, maxW: 310, ownLine: false }))).toEqual(['Cotizaciones faciles y rapidas', 'Cotizaciones'])
+  })
+
+  it('ninguna linea pasa del ancho elegido', () => {
+    const lineas = maquetar(tokens('uno dos tres cuatro cinco seis siete'), { ...base, maxW: 190, ownLine: false })
+    expect(lineas.every((l) => l.w <= 190)).toBe(true)
   })
 
   it('la caja resaltada dentro de la linea suma su relleno al ancho', () => {

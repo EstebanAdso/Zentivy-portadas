@@ -25,6 +25,7 @@ function armarLinea(toks, o) {
   return { runs, w, texto }
 }
 
+// Llena cada linea hasta el ancho elegido: mas ancho, mas palabras por linea.
 function voraz(toks, ancho, o) {
   const lineas = []
   let cur = []
@@ -36,21 +37,6 @@ function voraz(toks, ancho, o) {
   }
   if (cur.length) lineas.push(cur)
   return lineas
-}
-
-// Mismo numero de lineas que el corte voraz, pero con el ancho mas angosto posible: lineas parejas.
-function equilibrado(toks, o) {
-  const base = voraz(toks, o.maxW, o)
-  if (base.length < 2) return base
-  let lo = Math.max(...toks.map((t) => armarLinea([t], o).w))
-  let hi = o.maxW
-  if (lo >= hi) return base
-  while (hi - lo > 1) {
-    const mid = (lo + hi) / 2
-    if (voraz(toks, mid, o).length <= base.length) hi = mid
-    else lo = mid
-  }
-  return voraz(toks, hi, o)
 }
 
 // o = { maxW, ownLine, wrap, pad, espacio, medir }
@@ -72,7 +58,7 @@ export function maquetar(toks, o) {
       if (buf.length) tramos.push(buf)
     } else tramos.push(p)
     for (const tramo of tramos) {
-      const partes = o.wrap && tramo.length > 1 ? equilibrado(tramo, o) : [tramo]
+      const partes = o.wrap && tramo.length > 1 ? voraz(tramo, o.maxW, o) : [tramo]
       for (const parte of partes) lineas.push(armarLinea(parte, o))
     }
   }

@@ -461,7 +461,7 @@ export default function App() {
                     texto={`${Math.round(st.tracking * 1000) / 10}%`} onChange={(v) => cambia('tracking')(v / 1000)} />
                   <Deslizador etiqueta="Entre líneas" min={85} max={145} valor={Math.round(st.line_spacing * 100)}
                     texto={(st.line_spacing).toFixed(2)} onChange={(v) => cambia('line_spacing')(v / 100)} />
-                  <Deslizador etiqueta="Ancho máximo" min={60} max={94} valor={Math.round(st.width_pct * 100)}
+                  <Deslizador etiqueta="Ancho máximo" min={50} max={100} valor={Math.round(st.width_pct * 100)}
                     texto={`${Math.round(st.width_pct * 100)}%`} onChange={(v) => cambia('width_pct')(v / 100)} />
                   <Deslizador etiqueta="Altura del texto" min={30} max={70} valor={Math.round(st.block_center_pct * 100)}
                     texto={`${Math.round(st.block_center_pct * 100)}%`} onChange={(v) => cambia('block_center_pct')(v / 100)} />
