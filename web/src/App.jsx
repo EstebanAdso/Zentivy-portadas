@@ -6,7 +6,7 @@ import {
   Copy, Download, Loader2, RotateCcw, Sparkles, Archive, Type, Ratio, Palette, Image as ImageIcon, CaseSensitive, Stamp, Shapes, History,
 } from 'lucide-react'
 import {
-  render, cargarRecursos, aBlob, ESTILO_DEFECTO, PRESETS, FUENTES, LOGO_MODES, LOGO_ALIGNS,
+  render, cargarRecursos, aBlob, ESTILO_DEFECTO, PRESETS, FUENTES, LOGO_MODES, LOGO_ALIGNS, LOGO_SELLOS,
   ORNAMENTS, SWATCHES, FORMATOS, formatoDe,
 } from './renderer.js'
 import { splitWords, autoMarks, slug, siguienteMarca } from './palabras.js'
@@ -545,6 +545,14 @@ export default function App() {
                     <div className="flex items-center gap-2">
                       <Selector valor={st.logo_mode} onChange={cambia('logo_mode')} opciones={LOGO_MODES} className="flex-1" />
                       {st.logo_mode === 'tinte' && <Color valor={st.logo_tint} onChange={cambia('logo_tint')} />}
+                    </div>
+                    <div className="grid grid-cols-3 gap-1 rounded-lg bg-gray-100 p-1 text-xs font-semibold">
+                      {LOGO_SELLOS.map(([k, etq]) => (
+                        <button key={k} onClick={() => cambia('logo_sello')(k)} aria-pressed={st.logo_sello === k}
+                          className={`truncate rounded-md px-1 py-1.5 ${st.logo_sello === k ? 'bg-white text-brand shadow-sm' : 'text-gray-600 hover:text-gray-900'}`}>
+                          {etq.replace('Zentivy | ', '')}
+                        </button>
+                      ))}
                     </div>
                     <div className="space-y-1">
                       <label className="flex items-center gap-3 text-sm text-gray-700">

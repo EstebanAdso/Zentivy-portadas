@@ -40,6 +40,11 @@ const LOGO_FILES = {
   'color-oscuro': 'logo-color-oscuro.png',
   tinte: 'logo-blanco.png',
 }
+export const LOGO_SELLOS = [['ninguno', 'Solo Zentivy'], ['comercios', 'Zentivy | Comercios'], ['restaurantes', 'Zentivy | Restaurantes']]
+const SELLO_TEXTO = { comercios: 'COMERCIOS', restaurantes: 'RESTAURANTES' }
+// Color de las letras "entivy" de cada version del logo: el rotulo lo toma para verse de la misma familia.
+const COLOR_TEXTO_LOGO = { negro: NEGRO, blanco: BLANCO, 'color-claro': '#1C0A2E', 'color-oscuro': BLANCO }
+const FUENTE_SELLO = 'PZ Sello'
 export const LOGO_ALIGNS = [['izquierda', 'Izquierda'], ['centro', 'Centro'], ['derecha', 'Derecha']]
 
 export const ORNAMENTS = [
@@ -63,7 +68,7 @@ export const ESTILO_DEFECTO = Object.freeze({
   width_pct: 0.84, line_spacing: 1.06, tracking: -0.025, block_center_pct: 0.475, uppercase: false,
   accent_bg: MORADO, accent_fg: BLANCO, strong_bg: NEGRO, strong_fg: BLANCO,
   pad_x_pct: 0.22, radius_pct: 0.20, own_line: true,
-  logo: true, logo_mode: 'auto', logo_tint: MORADO, logo_align: 'centro',
+  logo: true, logo_mode: 'auto', logo_tint: MORADO, logo_align: 'centro', logo_sello: 'ninguno',
   logo_width_pct: 0.255, logo_top_pct: 0.062, logo_margin_pct: 0.075,
   ornament: 'barra', ornament_color: NEGRO, ornament_size_pct: 0.036, ornament_gap_pct: 0.066,
 })
@@ -106,6 +111,7 @@ export async function cargarRecursos() {
     const f = new FontFace(familia(nombre), `url(/fonts/${archivo})`)
     document.fonts.add(await f.load())
   })
+  fuentes.push(new FontFace(FUENTE_SELLO, 'url(/fonts/Montserrat-SemiBold.ttf)').load().then((f) => document.fonts.add(f)))
   const pngs = [...new Set([...Object.values(LOGO_FILES), 'mono-blanco.png'])].map((archivo) =>
     new Promise((ok, mal) => {
       const im = new Image()
@@ -142,9 +148,41 @@ function escalada(archivo, ancho, tinte = '') {
   return c
 }
 
+const modoLogo = (st) => (LOGO_FILES[st.logo_mode] ? st.logo_mode : (esClaro(st.bg) ? 'negro' : 'blanco'))
+
 function logoImagen(st, ancho) {
-  const modo = LOGO_FILES[st.logo_mode] ? st.logo_mode : (esClaro(st.bg) ? 'negro' : 'blanco')
+  const modo = modoLogo(st)
   return escalada(LOGO_FILES[modo], ancho, modo === 'tinte' ? st.logo_tint : '')
+}
+
+// Proporciones medidas sobre el PNG del logo (alto H): la zona de "entivy" va de 0.25H a 0.76H.
+export const SELLO = { escala: 0.18 / 0.255, centro: 0.507, alto: 0.40, separacion: 0.62, raya: 0.78, grosor: 0.045, espaciado: 0.22, alfa: 0.72 }
+
+// Ancho del rotulo "| COMERCIOS" para un logo de alto H; 0 si no lleva.
+function anchoSello(ctx, st, alto) {
+  const texto = SELLO_TEXTO[st.logo_sello]
+  if (!texto) return 0
+  const tam = (alto * SELLO.alto) / 0.7
+  ctx.font = `${tam}px "${FUENTE_SELLO}"`
+  return 2 * alto * SELLO.separacion + anchoTexto(ctx, texto, tam * SELLO.espaciado)
+}
+
+function dibujaSello(ctx, st, x, top, alto) {
+  const texto = SELLO_TEXTO[st.logo_sello]
+  if (!texto) return
+  const modo = modoLogo(st)
+  const color = modo === 'tinte' ? st.logo_tint : COLOR_TEXTO_LOGO[modo]
+  const cy = top + alto * SELLO.centro
+  const tam = (alto * SELLO.alto) / 0.7
+  ctx.save()
+  ctx.globalAlpha = 0.45
+  ctx.fillStyle = color
+  const g = Math.max(2, alto * SELLO.grosor)
+  ctx.fillRect(x + alto * SELLO.separacion - g / 2, cy - (alto * SELLO.raya) / 2, g, alto * SELLO.raya)
+  ctx.globalAlpha = SELLO.alfa
+  ctx.font = `${tam}px "${FUENTE_SELLO}"`
+  dibujaTexto(ctx, x + 2 * alto * SELLO.separacion, cy + (alto * SELLO.alto) / 2, texto, color, tam * SELLO.espaciado)
+  ctx.restore()
 }
 
 function anchoTexto(ctx, texto, tr) {
@@ -298,14 +336,25 @@ export function render(canvas, texto, marks, estilo, capas = []) {
   const m = medidas(st)
   let logoBottom = st.height * st.logo_top_pct
   if (st.logo) {
-    const logo = logoImagen(st, m.logoAncho)
+    // Con rotulo el logo va mas chico: con el tamano por defecto queda como el logo solo al 18%.
+    const anchoLogo = SELLO_TEXTO[st.logo_sello] ? Math.max(1, Math.round(m.logoAncho * SELLO.escala)) : m.logoAncho
+    let logo = logoImagen(st, anchoLogo)
     if (logo) {
       const top = m.logoTop
       const marg = m.logoMargen
+      // Si logo + rotulo no caben entre los margenes, se achica el conjunto entero.
+      let extra = anchoSello(ctx, st, logo.height)
+      const cabe = st.width - 2 * marg
+      if (logo.width + extra > cabe) {
+        logo = logoImagen(st, Math.max(1, Math.floor((anchoLogo * cabe) / (logo.width + extra))))
+        extra = anchoSello(ctx, st, logo.height)
+      }
+      const total = logo.width + extra
       const x = st.logo_align === 'izquierda' ? marg
-        : st.logo_align === 'derecha' ? st.width - marg - logo.width
-          : Math.floor((st.width - logo.width) / 2)
+        : st.logo_align === 'derecha' ? st.width - marg - total
+          : Math.floor((st.width - total) / 2)
       ctx.drawImage(logo, x, top)
+      dibujaSello(ctx, st, x + logo.width, top, logo.height)
       logoBottom = top + logo.height
     }
   }
