@@ -1,12 +1,18 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { History, Loader2, Trash2 } from 'lucide-react'
 import { MAX_HISTORIAL } from './historial.js'
 
 const fecha = (ms) => new Date(ms).toLocaleString('es-CO', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })
 
 function Miniatura({ blob, horizontal }) {
-  const url = useMemo(() => (blob ? URL.createObjectURL(blob) : ''), [blob])
-  useEffect(() => () => url && URL.revokeObjectURL(url), [url])
+  // La URL nace y muere en el mismo efecto: con useMemo, el doble montaje de StrictMode la revocaba y quedaba rota.
+  const [url, setUrl] = useState('')
+  useEffect(() => {
+    if (!(blob instanceof Blob)) return undefined
+    const u = URL.createObjectURL(blob)
+    setUrl(u)
+    return () => { URL.revokeObjectURL(u); setUrl('') }
+  }, [blob])
   return (
     <div className={`flex w-full items-center justify-center overflow-hidden rounded-lg bg-gray-100 ${horizontal ? 'aspect-video' : 'aspect-[9/16]'}`}>
       {url && <img src={url} alt="" className="h-full w-full object-contain" />}
@@ -41,16 +47,16 @@ export function PanelHistorial({ entradas, cargando, onAbrir, onBorrar, onBorrar
           {confirmar ? '¿Seguro? Toca otra vez' : 'Borrar todo'}
         </button>
       </div>
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+      <div className="grid grid-cols-3 gap-2.5 sm:grid-cols-4 2xl:grid-cols-6">
         {entradas.map((e) => (
           <div key={e.id} className="group relative">
             <button onClick={() => onAbrir(e)} className="block w-full rounded-xl border border-gray-200 bg-white p-1.5 text-left hover:border-brand">
               <Miniatura blob={e.miniatura} horizontal={e.st?.width > e.st?.height} />
-              <p className="mt-1.5 truncate px-0.5 text-xs font-semibold text-gray-800">{e.texto.replace(/\s+/g, ' ') || 'Sin texto'}</p>
+              <p className="mt-1.5 truncate px-0.5 text-[11px] font-semibold text-gray-800">{e.texto.replace(/\s+/g, ' ') || 'Sin texto'}</p>
               <p className="px-0.5 text-[11px] text-gray-500">{fecha(e.fecha)}</p>
             </button>
             <button onClick={() => onBorrar(e.id)} aria-label="Quitar del historial" title="Quitar del historial"
-              className="absolute top-2.5 right-2.5 flex h-7 w-7 items-center justify-center rounded-full bg-white/90 text-red-600 shadow hover:bg-red-50">
+              className="absolute top-2.5 right-2.5 flex h-6 w-6 items-center justify-center rounded-full bg-white/90 text-red-600 shadow hover:bg-red-50">
               <Trash2 size={14} />
             </button>
           </div>
