@@ -466,6 +466,13 @@ export default function App() {
                   <Deslizador etiqueta="Altura del texto" min={30} max={70} valor={Math.round(st.block_center_pct * 100)}
                     texto={`${Math.round(st.block_center_pct * 100)}%`} onChange={(v) => cambia('block_center_pct')(v / 100)} />
                 </div>
+                <div>
+                  <Casilla etiqueta="Palabra resaltada sola en su línea" valor={st.own_line} onChange={cambia('own_line')} />
+                  <p className="mt-1 pl-6 text-xs text-gray-500">
+                    {st.own_line ? 'Apágalo para que el ancho reparta toda la frase, con el resaltado dentro de la línea.'
+                      : 'El resaltado va dentro de la línea y el ancho reparte toda la frase.'} Enter en el texto fuerza un salto.
+                  </p>
+                </div>
                 <Casilla etiqueta="TODO EN MAYÚSCULAS" valor={st.uppercase} onChange={cambia('uppercase')} />
               </Tarjeta>
 

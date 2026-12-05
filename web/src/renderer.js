@@ -1,5 +1,6 @@
 // Port de renderer.py a Canvas 2D: mismas medidas y reglas, para que la portada salga igual.
 import { splitWords, autoMarks } from './palabras.js'
+import { tokens, maquetar } from './maquetado.js'
 
 export const MORADO = '#8A1AD8'
 export const MORADO_CLARO = '#B44DF7'
@@ -163,42 +164,6 @@ function dibujaTexto(ctx, x, base, texto, color, tr) {
   }
 }
 
-function segmentos(words, marks, ownLine) {
-  const segs = []
-  let buf = []
-  words.forEach((w, i) => {
-    if (marks[i] && ownLine) {
-      if (buf.length) { segs.push([buf, '']); buf = [] }
-      segs.push([[w], marks[i]])
-    } else buf.push(w)
-  })
-  if (buf.length) segs.push([buf, ''])
-  return segs
-}
-
-function partir(ctx, words, maxW, tr) {
-  const out = []
-  let cur = []
-  for (const w of words) {
-    if (cur.length && anchoTexto(ctx, [...cur, w].join(' '), tr) > maxW) {
-      out.push({ text: cur.join(' '), kind: '' })
-      cur = [w]
-    } else cur.push(w)
-  }
-  if (cur.length) out.push({ text: cur.join(' '), kind: '' })
-  return out
-}
-
-function maquetar(ctx, words, marks, maxW, tr, ownLine, wrap) {
-  let lines = []
-  for (const [ws, kind] of segmentos(words, marks, ownLine)) {
-    if (kind || !wrap) lines.push({ text: ws.join(' '), kind })
-    else lines = lines.concat(partir(ctx, ws, maxW, tr))
-  }
-  for (const ln of lines) ln.w = anchoTexto(ctx, ln.text, tr)
-  return lines
-}
-
 function rectRedondo(ctx, x0, y0, x1, y1, r, color) {
   ctx.fillStyle = color
   ctx.beginPath()
@@ -346,6 +311,7 @@ export function render(canvas, texto, marks, estilo, capas = []) {
   }
   if (!words.length) { dibujaCapas(ctx, delante); return 0 }
 
+  const toks = tokens(texto, marks)
   const altoUtil = m.altoTexto
   const metricas = () => {
     const m = ctx.measureText('Hg')
@@ -354,7 +320,10 @@ export function render(canvas, texto, marks, estilo, capas = []) {
   const probar = (size, wrap) => {
     ctx.font = css(st.font, size)
     const tr = st.tracking * size
-    const lines = maquetar(ctx, words, marks, maxW, tr, st.own_line, wrap)
+    const lines = maquetar(toks, {
+      maxW, ownLine: st.own_line, wrap, pad: size * st.pad_x_pct,
+      espacio: ctx.measureText(' ').width + 2 * tr, medir: (t) => anchoTexto(ctx, t, tr),
+    })
     const [asc, desc] = metricas()
     const alto = asc + desc + (lines.length - 1) * size * st.line_spacing
     const ok = Math.max(0, ...lines.map((l) => l.w)) <= maxW && alto <= altoUtil
@@ -393,25 +362,29 @@ export function render(canvas, texto, marks, estilo, capas = []) {
     const m = ctx.measureText(txt)
     return [-m.actualBoundingBoxAscent, m.actualBoundingBoxDescent]
   }
-  const topOff = caja(lines[0].text)[0]
-  const botOff = paso * (n - 1) + caja(lines[n - 1].text)[1]
+  const topOff = caja(lines[0].texto)[0]
+  const botOff = paso * (n - 1) + caja(lines[n - 1].texto)[1]
   const y0 = st.height * st.block_center_pct - (topOff + botOff) / 2
   const capTop = y0 + topOff
   const inkBot = y0 + botOff
 
+  const pad = size * st.pad_x_pct
+  const espacio = ctx.measureText(' ').width + 2 * tr
+  const tira = (r, x, base, conRelleno) => {
+    if (!r.kind) { dibujaTexto(ctx, x, base, r.texto, st.text_color, tr); return r.w }
+    const top = base - asc * 0.86
+    const bot = base + desc * 0.80
+    const acento = r.kind === 'accent'
+    const x0 = conRelleno ? x : x - pad
+    rectRedondo(ctx, x0, top, x0 + r.w + 2 * pad, bot, (bot - top) * st.radius_pct, acento ? st.accent_bg : st.strong_bg)
+    dibujaTexto(ctx, x0 + pad, base, r.texto, acento ? st.accent_fg : st.strong_fg, tr)
+    return conRelleno ? r.w + 2 * pad : r.w
+  }
   lines.forEach((ln, i) => {
     const base = y0 + i * paso
-    const x = (st.width - ln.w) / 2
-    if (ln.kind) {
-      const pad = size * st.pad_x_pct
-      const top = base - asc * 0.86
-      const bot = base + desc * 0.80
-      const acento = ln.kind === 'accent'
-      rectRedondo(ctx, x - pad, top, x + ln.w + pad, bot, (bot - top) * st.radius_pct, acento ? st.accent_bg : st.strong_bg)
-      dibujaTexto(ctx, x, base, ln.text, acento ? st.accent_fg : st.strong_fg, tr)
-    } else {
-      dibujaTexto(ctx, x, base, ln.text, st.text_color, tr)
-    }
+    let x = (st.width - ln.w) / 2
+    const varias = ln.runs.length > 1
+    for (const r of ln.runs) x += tira(r, x, base, varias) + espacio
   })
 
   if (st.ornament !== 'ninguno') {
