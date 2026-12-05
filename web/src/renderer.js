@@ -156,7 +156,7 @@ function logoImagen(st, ancho) {
 }
 
 // Proporciones medidas sobre el PNG del logo (alto H): la zona de "entivy" va de 0.25H a 0.76H.
-export const SELLO = { escala: 0.18 / 0.255, centro: 0.507, alto: 0.40, separacion: 0.62, raya: 0.78, grosor: 0.045, espaciado: 0.22, alfa: 0.72 }
+export const SELLO = { escala: (0.23 * 0.18 / 0.255) / 0.255, centro: 0.507, alto: 0.40, separacion: 0.62, raya: 0.78, grosor: 0.045, espaciado: 0.22, alfa: 0.72 }
 
 // Ancho del rotulo "| COMERCIOS" para un logo de alto H; 0 si no lleva.
 function anchoSello(ctx, st, alto) {
@@ -336,7 +336,7 @@ export function render(canvas, texto, marks, estilo, capas = []) {
   const m = medidas(st)
   let logoBottom = st.height * st.logo_top_pct
   if (st.logo) {
-    // Con rotulo el logo va mas chico: con el tamano por defecto queda como el logo solo al 18%.
+    // Con rotulo el logo va mas chico: con el tamano por defecto queda como el que se elegia con el deslizador en 23.
     const anchoLogo = SELLO_TEXTO[st.logo_sello] ? Math.max(1, Math.round(m.logoAncho * SELLO.escala)) : m.logoAncho
     let logo = logoImagen(st, anchoLogo)
     if (logo) {
