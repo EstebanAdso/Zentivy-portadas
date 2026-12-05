@@ -1,0 +1,9 @@
+node_modules/
+web/dist/
+dist/
+build/
+__pycache__/
+*.pyc
+*.spec
+.vercel
+.env*

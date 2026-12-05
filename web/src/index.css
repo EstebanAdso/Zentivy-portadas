@@ -1,0 +1,11 @@
+@import "tailwindcss";
+
+@theme {
+  --color-brand: #8A1AD8;
+  --color-brand-oscuro: #6B0AAC;
+}
+
+input[type="range"] { accent-color: var(--color-brand); }
+
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }

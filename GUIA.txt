@@ -1,0 +1,113 @@
+﻿PORTADAS ZENTIVY
+================
+
+Genera portadas verticales 9:16 (1080 x 1920) para Reels, TikTok e historias:
+escribes la frase y la app arma la portada con el logo Zentivy arriba, la
+palabra clave resaltada en morado y la figura decorativa arriba y abajo.
+
+
+INSTALACION
+-----------
+
+Doble clic en   CREAR INSTALADOR.bat
+
+Eso genera "Instalar Portadas Zentivy.exe" en esta misma carpeta: un
+instalador normal de Windows, con asistente de Siguiente / Siguiente /
+Instalar, acceso directo en el Escritorio, entrada en el menu Inicio y
+desinstalador en "Agregar o quitar programas".
+
+Se hace una sola vez y tarda entre 4 y 8 minutos. Si en tu PC faltan Python o
+Inno Setup, el propio archivo los instala (acepta las ventanas que aparezcan).
+Cuando termine, doble clic en el instalador y listo.
+
+El instalador que queda es un archivo suelto: puedes copiarlo a otro PC con
+Windows o compartirlo con quien quieras, ya no necesita nada mas.
+
+Nota: no se puede entregar el instalador ya compilado porque un ejecutable de
+Windows tiene que armarse en Windows.
+
+
+COMO SE USA
+-----------
+
+1. Escribe la frase.
+
+2. La app resalta sola la palabra clave en morado. La regla es la misma de tus
+   portadas: la palabra con significado mas cercana al centro de la frase
+   (Cotizaciones [faciles] y rapidas, registra y lleva el [control] total...).
+
+3. Para cambiar de palabra, haz clic en las fichas de abajo:
+      1er clic  -> morado
+      2do clic  -> caja negra con texto blanco
+      3er clic  -> normal
+   Puedes tener una morada y una negra a la vez.
+
+4. Marca "Tambien una palabra en negro" si quieres que la segunda palabra
+   fuerte tambien se elija automaticamente.
+
+5. Guardar PNG (o Ctrl+S) exporta a 1080 x 1920.
+   Copiar imagen la deja en el portapapeles para pegarla donde sea.
+
+6. En la pestana "Varias a la vez" pegas una frase por linea, eliges la carpeta
+   y salen todas las portadas de una sola vez, con el mismo estilo.
+
+
+LOS CONTROLES
+-------------
+
+Estilo            Presets: claro (como los ejemplos), blanco hueso, oscuro de
+                  marca y morado pleno.
+
+Fondo / Texto /   Cada cuadrito abre los colores de marca y un selector libre.
+Morado / Negro    El logo cambia solo a blanco o negro segun el fondo.
+
+Figura            Barra vertical (la de tus portadas), tres barras, linea, tres
+decorativa        puntos, un punto, signo mas, destello, rombo, chevron, flecha
+                  diagonal, monograma Z o ninguna. Con color, tamano y distancia
+                  al texto.
+
+Tipografia        Las incluidas mas todas las que tengas instaladas en Windows.
+
+Espaciado         Separacion entre letras. Tus portadas de referencia van muy
+                  apretadas, por eso arranca en negativo.
+
+Interlineado y    Altura entre lineas y cuanto del ancho puede ocupar el texto.
+Ancho del texto
+
+Tamano            Encendido: el texto crece o se achica para llenar la portada.
+automatico        Apagado: fijas los pixeles, util para que toda una serie
+                  quede del mismo tamano.
+
+Logo y altura     Mostrar u ocultar el logo, su tamano y la altura del bloque
+del texto         de texto.
+
+La app recuerda tus ultimos ajustes en:
+   C:\Users\<tu usuario>\AppData\Roaming\ZentivyPortadas\estilo.json
+
+
+SOBRE LA TIPOGRAFIA
+-------------------
+
+Tus portadas de referencia usan una tipografia de pago (tipo Gilroy o Proxima
+Nova ExtraBold). La app viene con las alternativas gratuitas mas parecidas
+-Montserrat ExtraBold por defecto, mas Montserrat Black, Inter Black,
+Inter ExtraBold, Manrope ExtraBold y Poppins Bold- y ademas lista las
+tipografias instaladas en tu equipo: si tienes la original, la eliges en el
+desplegable y las portadas quedan identicas.
+
+
+QUE HAY EN LA CARPETA
+---------------------
+
+CREAR INSTALADOR.bat   lo unico que necesitas tocar
+LEEME.txt              este archivo
+_archivos\             las tripas del programa: codigo, tipografias, logos y
+                       las imagenes del asistente de instalacion.
+                       No hay que abrirla.
+
+Dentro de _archivos, por si algun dia hace falta:
+   abrir-sin-consola.vbs   abre la app con Python, sin ventana negra
+   instalador\portadas.iss  guion del instalador (Inno Setup)
+
+El archivo desktop.ini que quizas veas lo pone Google Drive, no es del
+programa.
